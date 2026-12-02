@@ -152,8 +152,14 @@
         },
         "CustomRPC": {
             "enabled": true,
-            "type": 0,
-            "enablePresence": true
+            "enablePresence": true,
+            "profiles": [
+                {
+                    "type": 0,
+                    "id": "default",
+                    "label": "Default"
+                }
+            ]
         },
         "CustomIdle": {
             "enabled": false
@@ -759,7 +765,7 @@
         "authenticated": true,
         "url": "https://api.vencord.dev/",
         "settingsSync": true,
-        "settingsSyncVersion": 1795338274249
+        "settingsSyncVersion": 1796145763116
     },
     "eagerPatches": false,
     "uiElements": {
@@ -767,5 +773,6 @@
         "messagePopoverButtons": {}
     },
     "windowsMaterial": "none",
-    "nativeTitleBar": false
+    "nativeTitleBar": false,
+    "disableBackgroundOptimization": true
 }
