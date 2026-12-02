@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# agent-sandbox: run an AI agent CLI (claude, opencode, agy, ...) with private
+# folders hidden. Everything else on the system looks and works as normal.
+#
+#   agent-sandbox claude [args...]
+#   agent-sandbox opencode
+#   agent-sandbox agy
+#
+# How it works: bubblewrap starts the command in a new mount namespace where
+# each HIDE folder is covered by an empty in-memory folder (tmpfs), and each
+# HIDE file by an empty file. The real data is untouched; only the sandboxed
+# process (and anything it starts) sees the empty versions.
+set -euo pipefail
+
+HIDE=(
+  /mnt/hdd/Nextcloud/Photos
+  /mnt/hdd/Nextcloud/InstantUpload
+  /mnt/hdd/camera-dump
+  /mnt/hdd/twitter
+  /mnt/hdd/clips
+  /mnt/hdd/footage
+  /mnt/hdd/private
+  "$HOME/.ssh"
+  "$HOME/Pictures"
+  "$HOME/Videos"
+  "$HOME/MEGA downloads"
+  "$HOME/mnt/HomeLab"              # the homelab's files, including its Nextcloud data
+  "$HOME/.config/nextcloud-claude" # Nextcloud app password (could read Photos over WebDAV)
+  # Without this, the agent could still use your SSH keys through the running
+  # ssh-agent even though ~/.ssh itself is hidden.
+  "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ssh-agent.socket"
+  # The agent-only homelab key. Hidden by default; AGENT_SSH=1 shows it at ~/.ssh.
+  "$HOME/.config/agent-ssh"
+)
+
+# AGENT_SSH=1 agent-sandbox claude   -> ~/.ssh shows ~/.config/agent-ssh instead
+# (agent-only key + config that reaches only the homelab), read-only.
+AGENT_SSH_DIR="$HOME/.config/agent-ssh"
+
+if [[ $# -eq 0 ]]; then
+  echo "usage: agent-sandbox <command> [args...]" >&2
+  exit 2
+fi
+
+args=(
+  --bind / /          # the normal filesystem, read-write as usual
+  --dev /dev
+  --unshare-pid       # own process list: no /proc/<pid>/root way around the hidden folders
+  --proc /proc
+  --die-with-parent
+)
+
+for p in "${HIDE[@]}"; do
+  if [[ -d "$p" ]]; then
+    args+=(--tmpfs "$p")
+  elif [[ -e "$p" || -S "$p" ]]; then
+    args+=(--ro-bind /dev/null "$p")
+  fi                  # paths that don't exist are skipped
+done
+
+if [[ "${AGENT_SSH:-0}" == 1 && -d "$AGENT_SSH_DIR" ]]; then
+  # Mounted after the tmpfs above, so it replaces the empty ~/.ssh.
+  # The source path is read from the real filesystem, not the sandbox's view.
+  args+=(--ro-bind "$AGENT_SSH_DIR" "$HOME/.ssh")
+  # Inside the sandbox root-owned files appear owned by "nobody", and ssh refuses
+  # system config snippets with a "wrong" owner. The snippets there (systemd's
+  # ssh-to-VM proxy) aren't needed for the homelab, so show an empty folder.
+  [[ -d /etc/ssh/ssh_config.d ]] && args+=(--tmpfs /etc/ssh/ssh_config.d)
+fi
+
+exec env -u SSH_AUTH_SOCK -u AGENT_SSH AGENT_SANDBOX=1 bwrap "${args[@]}" -- "$@"

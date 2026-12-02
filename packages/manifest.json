@@ -783,6 +783,15 @@
                         "name": "hyprshot"
                 },
                 {
+                        "id": "bubblewrap",
+                        "group": "desktop",
+                        "os": [
+                                "arch"
+                        ],
+                        "name": "bubblewrap",
+                        "note": "bwrap, used by tools/agent-sandbox (installed to /usr/local/bin by install.py)."
+                },
+                {
                         "id": "hyprpolkitagent",
                         "group": "desktop",
                         "os": [

@@ -414,7 +414,28 @@ def set_login_shell():
     run(["chsh", "-s", zsh], check=False)
 
 
+def install_agent_sandbox():
+    """Install tools/agent-sandbox to /usr/local/bin, owned by root.
+
+    The aliases in zsh/.zsh_custom/alias.zsh run AI agent CLIs through it.
+    It is copied rather than stowed on purpose: a symlink into this repo
+    would let a sandboxed agent edit its own sandbox.
+    """
+    src = REPO / "tools" / "agent-sandbox"
+    if platform.system() != "Linux":
+        return
+    if not shutil.which("bwrap"):
+        warn("bwrap (bubblewrap) not found; skipping agent-sandbox "
+             "(the claude/opencode/agy aliases need it)")
+        return
+    info("Installing agent-sandbox to /usr/local/bin...")
+    run(["sudo", "install", "-m", "755", "-o", "root", "-g", "root",
+         str(src), "/usr/local/bin/agent-sandbox"], check=False)
+
+
 def post_install(manager, want_desktop):
+    install_agent_sandbox()
+
     if shutil.which("ya"):
         info("Restoring yazi plugins from package.toml...")
         run(["ya", "pkg", "install"], check=False)

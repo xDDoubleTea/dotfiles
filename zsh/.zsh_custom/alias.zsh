@@ -62,3 +62,11 @@ hugo-lan() {
   hugo server -D --bind 127.0.0.1 --baseURL http://blog-test.home.internal \
     --appendPort=false --liveReloadPort 80 "$@"
 }
+
+# AI agent CLIs run inside a bubblewrap sandbox that hides private folders.
+# The script is tools/agent-sandbox, installed root-owned to /usr/local/bin by
+# tools/install.py so a sandboxed agent cannot edit its own sandbox.
+# AGENT_SSH=1 <agent> also shows the agent-only homelab key (~/.config/agent-ssh).
+alias claude='agent-sandbox claude'
+alias opencode='agent-sandbox opencode'
+alias agy='agent-sandbox agy'

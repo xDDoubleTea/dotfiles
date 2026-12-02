@@ -156,6 +156,21 @@ which looks for `keychain` on `PATH`.
 - **FreeBSD / macOS** — falls back to `keychain --eval id_ed25519`, which reuses
   one agent across logins. `keychain` is in the core package group.
 
+## AI agent sandbox
+
+`claude`, `opencode` and `agy` are aliased (in `zsh/.zsh_custom/alias.zsh`) to
+run through `agent-sandbox`, a bubblewrap wrapper that hides private folders
+(photos, footage, `~/.ssh`, the ssh-agent socket, the homelab mount, ...) from
+AI agent CLIs. The list is `HIDE` in `tools/agent-sandbox`.
+
+- `install.py` copies it root-owned to `/usr/local/bin` on Linux when `bwrap` is
+  installed (`bubblewrap` is in the desktop group). It is copied, not stowed, so
+  a sandboxed agent cannot edit its own sandbox. After changing the script, re-run
+  `sudo install -m755 tools/agent-sandbox /usr/local/bin/agent-sandbox`.
+- `AGENT_SSH=1 claude` shows `~/.config/agent-ssh` (an agent-only key that only
+  reaches the homelab's limited `agent` user) as `~/.ssh` inside the sandbox.
+- `command claude` bypasses the alias and runs unsandboxed.
+
 ## Editors
 
 Neovim is the main editor (`nvim/`), with NvChad and LazyVim variants in
