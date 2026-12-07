@@ -13,7 +13,7 @@ return {
                 ["cpp"] = {
                     imports = function()
                         -- return a different list to omit default imports
-                        return { "#include <bits/stdc++.h>", "using namespace std;", "using ll=long long;" }
+                        return { "#include <bits/stdc++.h>", "using namespace std;" }
                     end,
                     after = "int main() { return 0; }",
                 },
