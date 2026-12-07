@@ -36,6 +36,21 @@ phonemirror() {
     print "phonemirror: phone disconnected, waiting for it (Ctrl+C to stop)"
   done
 }
+# Phone camera as a webcam: scrcpy streams it over ADB into a v4l2loopback
+# device. Android's own USB webcam mode sends no frames on the B650 chipset
+# controller. exclusive_caps=1 is needed for browsers/Discord to list the device.
+# Usage: phonecam [front|back] [extra scrcpy args]
+# Pick the phone with PHONECAM_SERIAL=<adb serial> when several are connected.
+phonecam() {
+  local facing=back
+  [[ $1 == (front|back) ]] && { facing=$1; shift }
+  if [[ ! -e /dev/video10 ]]; then
+    sudo modprobe v4l2loopback devices=1 video_nr=10 card_label="Phone Cam" exclusive_caps=1 || return
+  fi
+  print "phonecam: $facing camera -> /dev/video10 (Ctrl+C to stop)"
+  scrcpy ${PHONECAM_SERIAL:+--serial=$PHONECAM_SERIAL} --video-source=camera --camera-facing=$facing \
+    --camera-size=1280x720 --v4l2-sink=/dev/video10 --no-window --no-audio "$@"
+}
 alias parui='parui -p=yay'
 alias lt='lsd --tree --depth 3'
 alias lta='lt -a'
