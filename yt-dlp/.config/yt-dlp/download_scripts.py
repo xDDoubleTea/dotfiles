@@ -1,6 +1,6 @@
 #!/usr/bin/python3
-import sys
 import subprocess
+import sys
 
 
 def main():
@@ -19,7 +19,7 @@ def main():
     cmd = [
         "yt-dlp",
         "--config-locations",
-        f"/home/susamogus/.config/yt-dlp/{mode_config[mode]}",
+        f"$HOME/.config/yt-dlp/{mode_config[mode]}",
         url,
     ]
     subprocess.run(cmd)
