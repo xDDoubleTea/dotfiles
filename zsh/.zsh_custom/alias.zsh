@@ -64,3 +64,9 @@ hugo-lan() {
 alias claude='agent-sandbox claude'
 alias opencode='agent-sandbox opencode'
 alias agy='agent-sandbox agy'
+
+need-reboot(){
+  uname -r
+  ls /usr/lib/modules/$(uname -r) >/dev/null && echo present || echo missing
+}
+
